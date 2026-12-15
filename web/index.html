@@ -4,124 +4,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Attendance System</title>
+    <title>Smart Attendance Management System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="sidebar">
-        <h2>SmartAttend</h2>
-        <p class="menu-title">MAIN MENU</p>
-        <button onclick="showPage('dashboard')">Dashboard</button>
-        <button onclick="showPage('students')">Students</button>
-        <button onclick="showPage('attendance')">Attendance</button>
-    </div>
+    <div class="app">
+        <aside class="sidebar">
+            <h2>Smart Attendance</h2>
+            <p class="sidebar-subtitle">Management System</p>
 
-    <main>
-        <header>
-            <div>
-                <h1 id="pageTitle">Dashboard</h1>
-                <p>Student Attendance Management</p>
-            </div>
-            <div class="admin">Admin</div>
-        </header>
+            <nav>
+                <button class="nav-link active" onclick="showPage('dashboard', this)">Dashboard</button>
+                <button class="nav-link" onclick="showPage('students', this)">Students</button>
+                <button class="nav-link" onclick="showPage('attendance', this)">Attendance</button>
+            </nav>
 
-        <section id="dashboard" class="page">
-            <h2>Overview</h2>
+            <div class="sidebar-footer">Attendance Portal</div>
+        </aside>
 
-            <div class="cards">
-                <div class="card">
-                    <p>Total Students</p>
-                    <h2 id="total">0</h2>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p>Smart Attendance Management System</p>
                 </div>
-                <div class="card present">
-                    <p>Present Today</p>
-                    <h2 id="present">0</h2>
+                <span class="live-label">Overall Report</span>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Overall Attendance Overview</h2>
+                        <p>Attendance statistics from all recorded days.</p>
+                    </div>
+                    <button class="primary-btn" onclick="loadDashboard()">Refresh Report</button>
                 </div>
-                <div class="card absent">
-                    <p>Absent Today</p>
-                    <h2 id="absent">0</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total Students</p>
+                        <h2 id="totalStudents">0</h2>
+                        <span>Registered students</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Class Average</p>
+                        <h2 id="classAverage">0%</h2>
+                        <span>Overall attendance</span>
+                    </div>
+
+                    <div class="stat-card good-card">
+                        <p>Good Attendance</p>
+                        <h2 id="goodAttendance">0</h2>
+                        <span>75% and above</span>
+                    </div>
+
+                    <div class="stat-card low-card">
+                        <p>Low Attendance</p>
+                        <h2 id="lowAttendance">0</h2>
+                        <span>Below 75%</span>
+                    </div>
                 </div>
-                <div class="card percentage">
-                    <p>Attendance Rate</p>
-                    <h2 id="percentage">0%</h2>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Student Attendance Summary</h2>
+                            <p>Complete attendance history for each student.</p>
+                        </div>
+                        <button class="success-btn" onclick="exportCSV()">Export CSV</button>
+                    </div>
+
+                    <div class="search-row">
+                        <input type="text" id="reportSearch" placeholder="Search student by ID or name..."
+                            oninput="renderReport()">
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Present Days</th>
+                                    <th>Absent Days</th>
+                                    <th>Total Days</th>
+                                    <th>Attendance %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTable">
+                                <tr>
+                                    <td colspan="7">Loading report...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
 
-            <div class="panel">
-                <h2>Welcome to Smart Attendance</h2>
-                <p>Manage students and track daily attendance easily.</p>
-            </div>
-        </section>
+                <div class="panel">
+                    <h2>Attendance Percentage Overview</h2>
+                    <p class="muted">Visual comparison of student attendance.</p>
+                    <div id="attendanceBars" class="attendance-bars"></div>
+                </div>
+            </section>
 
-        <section id="students" class="page hidden">
-            <div class="panel">
-                <h2>Add New Student</h2>
+            <!-- STUDENTS -->
+            <section id="students" class="page hidden">
+                <div class="panel">
+                    <h2>Add Student</h2>
+                    <form id="studentForm" class="student-form">
+                        <input type="number" id="studentId" placeholder="Student ID" required>
+                        <input type="text" id="studentName" placeholder="Student Name" required>
+                        <input type="text" id="department" placeholder="Department" required>
+                        <button type="submit" class="primary-btn">Add Student</button>
+                    </form>
+                </div>
 
-                <form id="studentForm">
-                    <input type="number" id="studentId" placeholder="Student ID" required>
+                <div class="panel">
+                    <h2>Student List</h2>
+                    <input type="text" id="search" placeholder="Search students...">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
-                    <input type="text" id="studentName" placeholder="Student Name" required>
+            <!-- ATTENDANCE -->
+            <section id="attendance" class="page hidden">
+                <div class="panel">
+                    <h2>Mark Attendance</h2>
+                    <div class="date-row">
+                        <label for="attendanceDate">Select Date:</label>
+                        <input type="date" id="attendanceDate">
+                        <button class="primary-btn" onclick="loadAttendance()">Load Students</button>
+                    </div>
 
-                    <input type="text" id="department" placeholder="Department" required>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Department</th>
+                                    <th>Attendance Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTable"></tbody>
+                        </table>
+                    </div>
 
-                    <button type="submit" class="primary">
-                        Add Student
+                    <button class="success-btn save-btn" onclick="saveAttendance()">
+                        Save Attendance
                     </button>
-                </form>
-            </div>
-
-            <div class="panel">
-                <h2>Student List</h2>
-                <input type="text" id="search" placeholder="Search by name or ID">
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Department</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="studentTable"></tbody>
-                    </table>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section id="attendance" class="page hidden">
-            <div class="panel">
-                <h2>Mark Attendance</h2>
-
-                <label for="attendanceDate">Select Date</label>
-                <input type="date" id="attendanceDate">
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Department</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="attendanceTable"></tbody>
-                    </table>
-                </div>
-
-                <button onclick="saveAttendance()" class="primary">
-                    Save Attendance
-                </button>
-            </div>
-        </section>
-
-    </main>
+            <footer>Smart Attendance Management System</footer>
+        </main>
+    </div>
 
     <script src="script.js"></script>
 </body>
 
-</html>
+</html> 
