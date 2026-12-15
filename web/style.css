@@ -1,450 +1,386 @@
-
-const API = "";
-
-let reportData = [];
-let studentData = [];
-
-async function api(url, options = {}) {
-    const response = await fetch(API + url, options);
-    const text = await response.text();
-
-    let data;
-    try {
-        data = text ? JSON.parse(text) : {};
-    } catch {
-        data = text;
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            typeof data === "string" ? data : (data.error || "Request failed")
-        );
-    }
-
-    return data;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
 }
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+body {
+    background: #f4f6fb;
+    color: #202b3c;
 }
 
-function showMessage(message) {
-    alert(message);
+.app {
+    min-height: 100vh;
 }
 
-function showPage(page, button) {
-    document.querySelectorAll(".page").forEach(section => {
-        section.classList.add("hidden");
-    });
-
-    document.getElementById(page).classList.remove("hidden");
-
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.remove("active");
-    });
-
-    if (button) {
-        button.classList.add("active");
-    } else {
-        document.querySelectorAll(".nav-link").forEach(link => {
-            if (link.textContent.trim().toLowerCase() === page) {
-                link.classList.add("active");
-            }
-        });
-    }
-
-    const titles = {
-        dashboard: "Dashboard",
-        students: "Students Management",
-        attendance: "Attendance Management"
-    };
-
-    document.getElementById("pageTitle").textContent = titles[page];
-
-    if (page === "dashboard") loadDashboard();
-    if (page === "students") loadStudents();
-    if (page === "attendance") loadAttendance();
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #17243a;
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
 }
 
-// ----------------------------------
-// OVERALL DASHBOARD REPORT
-// ----------------------------------
-
-async function loadDashboard() {
-    const table = document.getElementById("reportTable");
-    table.innerHTML = `<tr><td colspan="7">Loading report...</td></tr>`;
-
-    try {
-        const data = await api("/api/summary");
-
-        reportData = data.students || [];
-
-        document.getElementById("totalStudents").textContent =
-            data.totalStudents ?? 0;
-
-        document.getElementById("classAverage").textContent =
-            Number(data.classAverage || 0).toFixed(1) + "%";
-
-        document.getElementById("goodAttendance").textContent =
-            data.goodAttendance ?? 0;
-
-        document.getElementById("lowAttendance").textContent =
-            data.lowAttendance ?? 0;
-
-        renderReport();
-        renderAttendanceBars();
-
-    } catch (error) {
-        table.innerHTML =
-            `<tr><td colspan="7">Unable to load report: ${escapeHTML(error.message)}</td></tr>`;
-    }
+.sidebar h2 {
+    font-size: 21px;
 }
 
-function renderReport() {
-    const table = document.getElementById("reportTable");
-    const search = document.getElementById("reportSearch")
-        .value.trim().toLowerCase();
-
-    const filtered = reportData.filter(student =>
-        String(student.id).toLowerCase().includes(search) ||
-        String(student.name).toLowerCase().includes(search)
-    );
-
-    if (filtered.length === 0) {
-        table.innerHTML =
-            `<tr><td colspan="7">No student records found.</td></tr>`;
-        return;
-    }
-
-    table.innerHTML = filtered.map(student => {
-        const percentage = Number(student.percentage || 0);
-        const good = percentage >= 75;
-
-        return `
-            <tr>
-                <td>${escapeHTML(student.id)}</td>
-                <td>${escapeHTML(student.name)}</td>
-                <td>${student.presentDays}</td>
-                <td>${student.absentDays}</td>
-                <td>${student.totalDays}</td>
-                <td><strong>${percentage.toFixed(1)}%</strong></td>
-                <td>
-                    <span class="${good ? "status-good" : "status-warning"}">
-                        ${good ? "Good" : "Warning"}
-                    </span>
-                </td>
-            </tr>
-        `;
-    }).join("");
+.sidebar-subtitle {
+    color: #aab7ca;
+    font-size: 13px;
+    margin-top: 7px;
 }
 
-function renderAttendanceBars() {
-    const container = document.getElementById("attendanceBars");
-
-    if (reportData.length === 0) {
-        container.innerHTML = "<p>No attendance records available.</p>";
-        return;
-    }
-
-    container.innerHTML = reportData.map(student => {
-        const percentage = Math.max(
-            0,
-            Math.min(100, Number(student.percentage || 0))
-        );
-
-        return `
-            <div class="bar-item">
-                <span>${escapeHTML(student.name)}</span>
-                <div class="bar-track">
-                    <div class="bar-fill"
-                         style="width: ${percentage}%"></div>
-                </div>
-                <strong>${percentage.toFixed(1)}%</strong>
-            </div>
-        `;
-    }).join("");
+.sidebar nav {
+    margin-top: 42px;
+    display: grid;
+    gap: 10px;
 }
 
-// ----------------------------------
-// CSV EXPORT
-// ----------------------------------
-
-function exportCSV() {
-    if (reportData.length === 0) {
-        showMessage("No attendance report available to export.");
-        return;
-    }
-
-    const headers = [
-        "Student ID",
-        "Student Name",
-        "Present Days",
-        "Absent Days",
-        "Total Days",
-        "Attendance Percentage",
-        "Status"
-    ];
-
-    const rows = reportData.map(student => [
-        student.id,
-        student.name,
-        student.presentDays,
-        student.absentDays,
-        student.totalDays,
-        Number(student.percentage || 0).toFixed(1) + "%",
-        student.status
-    ]);
-
-    const csv = [headers, ...rows]
-        .map(row => row.map(value =>
-            `"${String(value ?? "").replace(/"/g, '""')}"`
-        ).join(","))
-        .join("\r\n");
-
-    const blob = new Blob(["\uFEFF" + csv], {
-        type: "text/csv;charset=utf-8;"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "Overall_Attendance_Report.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
+.nav-link {
+    width: 100%;
+    border: 0;
+    padding: 14px;
+    border-radius: 8px;
+    background: transparent;
+    color: #dce5f2;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
 }
 
-// ----------------------------------
-// STUDENT MANAGEMENT
-// ----------------------------------
-
-async function loadStudents() {
-    const table = document.getElementById("studentTable");
-
-    try {
-        studentData = await api("/api/students");
-        renderStudents();
-    } catch (error) {
-        table.innerHTML =
-            `<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
-    }
+.nav-link:hover,
+.nav-link.active {
+    background: #304563;
+    color: white;
 }
 
-function renderStudents() {
-    const table = document.getElementById("studentTable");
-    const search = document.getElementById("search")
-        .value.trim().toLowerCase();
-
-    const filtered = studentData.filter(student =>
-        String(student.id).toLowerCase().includes(search) ||
-        String(student.name).toLowerCase().includes(search) ||
-        String(student.department).toLowerCase().includes(search)
-    );
-
-    if (filtered.length === 0) {
-        table.innerHTML =
-            `<tr><td colspan="4">No students found.</td></tr>`;
-        return;
-    }
-
-    table.innerHTML = filtered.map(student => `
-        <tr>
-            <td>${escapeHTML(student.id)}</td>
-            <td>${escapeHTML(student.name)}</td>
-            <td>${escapeHTML(student.department)}</td>
-            <td>
-                <button class="danger-btn"
-                    onclick="deleteStudent('${encodeURIComponent(student.id)}')">
-                    Delete
-                </button>
-            </td>
-        </tr>
-    `).join("");
+.sidebar-footer {
+    margin-top: auto;
+    color: #aab7ca;
+    font-size: 12px;
 }
 
-document.getElementById("studentForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const student = {
-        id: document.getElementById("studentId").value,
-        name: document.getElementById("studentName").value.trim(),
-        department: document.getElementById("department").value.trim()
-    };
-
-    try {
-        await api("/api/students", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: new URLSearchParams(student)
-        });
-
-        showMessage("Student added successfully!");
-        event.target.reset();
-
-        await loadStudents();
-        await loadDashboard();
-
-    } catch (error) {
-        showMessage("Unable to add student: " + error.message);
-    }
-});
-
-async function deleteStudent(id) {
-    if (!confirm("Are you sure you want to delete this student?")) {
-        return;
-    }
-
-    try {
-        await api("/api/students?id=" + id, {
-            method: "DELETE"
-        });
-
-        showMessage("Student deleted successfully!");
-
-        await loadStudents();
-        await loadDashboard();
-
-    } catch (error) {
-        showMessage("Unable to delete student: " + error.message);
-    }
+.main-content {
+    margin-left: 230px;
+    padding: 28px 32px;
 }
 
-// ----------------------------------
-// ATTENDANCE MANAGEMENT
-// ----------------------------------
-
-function getToday() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
 }
 
-async function loadAttendance() {
-    const dateInput = document.getElementById("attendanceDate");
-    const table = document.getElementById("attendanceTable");
+.topbar h1 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
 
-    if (!dateInput.value) {
-        dateInput.value = getToday();
+.topbar p,
+.section-heading p,
+.panel-heading p,
+.muted {
+    color: #7c8798;
+    font-size: 13px;
+}
+
+.live-label {
+    background: #e7f6ed;
+    color: #198754;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.page {
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.section-heading,
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2,
+.panel h2 {
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 23px;
+    box-shadow: 0 3px 14px rgba(30, 50, 80, 0.05);
+    border-left: 4px solid #4778d0;
+}
+
+.stat-card p {
+    color: #69778b;
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    margin: 14px 0 8px;
+}
+
+.stat-card span {
+    color: #8b96a6;
+    font-size: 12px;
+}
+
+.good-card {
+    border-left-color: #20a36a;
+}
+
+.low-card {
+    border-left-color: #e05a5a;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 14px rgba(30, 50, 80, 0.05);
+}
+
+.primary-btn,
+.success-btn,
+.danger-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.primary-btn {
+    background: #3869c8;
+}
+
+.success-btn {
+    background: #198754;
+}
+
+.danger-btn {
+    background: #dc4c4c;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.search-row {
+    margin: 18px 0;
+}
+
+input,
+select {
+    padding: 11px 12px;
+    border: 1px solid #d9dfeb;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    font-size: 14px;
+}
+
+input:focus,
+select:focus {
+    border-color: #4778d0;
+}
+
+#reportSearch {
+    width: min(350px, 100%);
+}
+
+#search {
+    width: 100%;
+    margin: 12px 0 18px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+th {
+    background: #f7f9fc;
+    color: #657187;
+    font-weight: 600;
+}
+
+td {
+    color: #354257;
+}
+
+.status-good {
+    color: #168653;
+    background: #e6f5ec;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.status-warning {
+    color: #c04444;
+    background: #fdeaea;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.attendance-bars {
+    display: grid;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.bar-item {
+    display: grid;
+    grid-template-columns: 110px 1fr 55px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.bar-track {
+    height: 11px;
+    background: #edf0f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: #4778d0;
+    border-radius: 20px;
+}
+
+.student-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) auto;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.date-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.save-btn {
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #929bad;
+    font-size: 12px;
+    padding: 20px;
+}
+
+@media (max-width: 1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    table.innerHTML =
-        `<tr><td colspan="4">Loading students...</td></tr>`;
-
-    try {
-        const [students, records] = await Promise.all([
-            api("/api/students"),
-            api("/api/attendance?date=" +
-                encodeURIComponent(dateInput.value))
-        ]);
-
-        const attendanceMap = new Map(
-            records.map(record => [
-                String(record.studentId),
-                record.status
-            ])
-        );
-
-        if (students.length === 0) {
-            table.innerHTML =
-                `<tr><td colspan="4">No students registered.</td></tr>`;
-            return;
-        }
-
-        table.innerHTML = students.map(student => {
-            const status = attendanceMap.get(String(student.id)) || "Present";
-
-            return `
-                <tr>
-                    <td>${escapeHTML(student.id)}</td>
-                    <td>${escapeHTML(student.name)}</td>
-                    <td>${escapeHTML(student.department)}</td>
-                    <td>
-                        <select class="attendance-status"
-                                data-student-id="${escapeHTML(student.id)}">
-                            <option value="Present"
-                                ${status === "Present" ? "selected" : ""}>
-                                Present
-                            </option>
-                            <option value="Absent"
-                                ${status === "Absent" ? "selected" : ""}>
-                                Absent
-                            </option>
-                        </select>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-
-    } catch (error) {
-        table.innerHTML =
-            `<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
+    .student-form {
+        grid-template-columns: 1fr 1fr;
     }
 }
 
-async function saveAttendance() {
-    const date = document.getElementById("attendanceDate").value;
-    const selects = document.querySelectorAll(".attendance-status");
-
-    if (!date) {
-        showMessage("Please select an attendance date.");
-        return;
+@media (max-width: 700px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
     }
 
-    if (selects.length === 0) {
-        showMessage("No students available.");
-        return;
+    .sidebar nav {
+        margin-top: 20px;
+        grid-template-columns: repeat(3, 1fr);
     }
 
-    try {
-        for (const select of selects) {
-            const record = {
-                studentId: select.dataset.studentId,
-                date: date,
-                status: select.value
-            };
+    .nav-link {
+        text-align: center;
+        padding: 11px 5px;
+    }
 
-            await api("/api/attendance", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: new URLSearchParams(record)
-            });
-        }
+    .sidebar-footer {
+        display: none;
+    }
 
-        showMessage("Attendance saved successfully!");
+    .main-content {
+        margin-left: 0;
+        padding: 20px 14px;
+    }
 
-        await loadAttendance();
-        await loadDashboard();
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
 
-    } catch (error) {
-        showMessage("Unable to save attendance: " + error.message);
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
+
+    .section-heading,
+    .panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .student-form {
+        grid-template-columns: 1fr;
     }
 }
-
-// ----------------------------------
-// PAGE INITIALIZATION
-// ----------------------------------
-
-document.getElementById("search").addEventListener("input", renderStudents);
-
-document.getElementById("attendanceDate").value = getToday();
-
-document.getElementById("attendanceDate").addEventListener(
-    "change",
-    loadAttendance
-);
-
-loadDashboard();
