@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>SmartAttend</h2>
+        <p class="menu-title">MAIN MENU</p>
+        <button onclick="showPage('dashboard')">Dashboard</button>
+        <button onclick="showPage('students')">Students</button>
+        <button onclick="showPage('attendance')">Attendance</button>
+    </div>
+
+    <main>
+        <header>
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p>Student Attendance Management</p>
+            </div>
+            <div class="admin">Admin</div>
+        </header>
+
+        <section id="dashboard" class="page">
+            <h2>Overview</h2>
+
+            <div class="cards">
+                <div class="card">
+                    <p>Total Students</p>
+                    <h2 id="total">0</h2>
+                </div>
+                <div class="card present">
+                    <p>Present Today</p>
+                    <h2 id="present">0</h2>
+                </div>
+                <div class="card absent">
+                    <p>Absent Today</p>
+                    <h2 id="absent">0</h2>
+                </div>
+                <div class="card percentage">
+                    <p>Attendance Rate</p>
+                    <h2 id="percentage">0%</h2>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Welcome to Smart Attendance</h2>
+                <p>Manage students and track daily attendance easily.</p>
+            </div>
+        </section>
+
+        <section id="students" class="page hidden">
+            <div class="panel">
+                <h2>Add New Student</h2>
+
+                <form id="studentForm">
+                    <input type="number" id="studentId" placeholder="Student ID" required>
+
+                    <input type="text" id="studentName" placeholder="Student Name" required>
+
+                    <input type="text" id="department" placeholder="Department" required>
+
+                    <button type="submit" class="primary">
+                        Add Student
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Student List</h2>
+                <input type="text" id="search" placeholder="Search by name or ID">
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="attendance" class="page hidden">
+            <div class="panel">
+                <h2>Mark Attendance</h2>
+
+                <label for="attendanceDate">Select Date</label>
+                <input type="date" id="attendanceDate">
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable"></tbody>
+                    </table>
+                </div>
+
+                <button onclick="saveAttendance()" class="primary">
+                    Save Attendance
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+
+# Java compiled files
+*.class
+out/
+bin/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Local attendance data
+data/*.txt
+
+# Operating system files
+.DS_Store
+Thumbs.db
