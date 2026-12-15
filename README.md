@@ -1,34 +1,60 @@
 # Smart Attendance Management System
 
-A web-based attendance management application developed using Java, HTML, CSS, and JavaScript. The system allows users to manage student records, mark attendance, and view attendance statistics through a dashboard.
+## About the Project
 
-## 🚀 Features
+The Smart Attendance Management System is a Java-based web application developed to manage student information and attendance records efficiently.
 
-- **Dashboard:** View attendance statistics.
-- **Student Management:** Add, view, and delete student records.
-- **Attendance Management:** Mark students as Present or Absent.
-- **Attendance Records:** View attendance information.
-- **Statistics:** Calculate attendance percentage.
-- **Data Persistence:** Store student and attendance records in text files.
+The system provides a simple dashboard to monitor attendance, manage student details, and generate overall attendance reports. It helps users understand student attendance performance through statistics and visual summaries.
 
-## 🛠️ Technologies Used
+## Features
+
+### 1. Dashboard
+- Displays total registered students.
+- Shows overall class attendance percentage.
+- Displays students with good attendance (75% and above).
+- Identifies students with low attendance (below 75%).
+- Provides a student-wise attendance summary.
+- Visualizes attendance percentages.
+
+### 2. Student Management
+- Add new students.
+- View registered student details.
+- Search students by ID or name.
+- Delete student records.
+
+### 3. Attendance Management
+- Mark students as Present or Absent.
+- Select attendance dates.
+- Save attendance records.
+- View previously recorded attendance.
+
+### 4. Overall Attendance Reports
+- Calculate each student's total present days.
+- Calculate total absent days.
+- Display total recorded attendance days.
+- Calculate individual attendance percentages.
+- Classify attendance as Good or Warning.
+- Search student attendance reports.
+- Export attendance reports as CSV files.
+
+## Technologies Used
 
 - **Backend:** Java
 - **Frontend:** HTML, CSS, JavaScript
-- **Server:** Java HTTP Server (`com.sun.net.httpserver`)
+- **Server:** Java HTTP Server
 - **Data Storage:** File Handling
-- **Version Control:** Git and GitHub
+- **Tools:** Visual Studio Code, Git, GitHub
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 SmartAttendanceSystem/
 │
 ├── src/
 │   ├── Main.java
+│   ├── Server.java
 │   ├── Student.java
-│   ├── Attendance.java
-│   └── Server.java
+│   └── Attendance.java
 │
 ├── web/
 │   ├── index.html
@@ -43,54 +69,68 @@ SmartAttendanceSystem/
 └── README.md
 ```
 
-## ⚙️ Requirements
+## How to Run the Project
 
-- Java JDK 11 or above
-- Git
-- Web browser
-- VS Code (recommended)
+### Prerequisites
+- Java JDK installed.
+- Visual Studio Code or any Java-supported editor.
+- Git (optional).
 
-## ▶️ How to Run the Project
-
-### 1. Clone the Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/mukilsabari/SmartAttendanceSystem.git
 ```
 
-### 2. Open the Project Folder
+### Step 2: Open the Project
 
 ```bash
 cd SmartAttendanceSystem
 ```
 
-### 3. Compile the Java Files
+### Step 3: Compile the Java Files
 
 ```bash
 javac --add-modules jdk.httpserver -d out src/Student.java src/Attendance.java src/Main.java src/Server.java
 ```
 
-### 4. Run the Application
+### Step 4: Run the Application
 
 ```bash
 java --add-modules jdk.httpserver -cp out Main
 ```
 
-### 5. Open in Browser
+### Step 5: Open in Browser
 
-Visit:
-
+```text
 http://localhost:8081
+```
 
-## 💡 Learning Outcomes
+## Screenshots
 
-- Understanding Java Object-Oriented Programming.
-- Working with Java HTTP Server.
-- Connecting frontend and backend.
+Add screenshots of your actual application in this section.
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Student Management
+![Student Management](screenshots/students-page.png)
+
+### Attendance Management
+![Attendance Management](screenshots/attendance-page.png)
+
+## What I Learned
+
+While developing this project, I gained practical experience in:
+
+- Java programming and object-oriented concepts.
+- File handling and data management.
+- Developing web interfaces using HTML, CSS and JavaScript.
+- Connecting frontend applications with a Java backend.
 - Handling HTTP requests and responses.
-- Managing data using Java file handling.
+- Generating attendance reports and exporting CSV files.
 - Using Git and GitHub for version control.
 
 ---
 
-⭐ If you find this project useful, consider giving it a star!
+**Thanks for visiting my project!**
